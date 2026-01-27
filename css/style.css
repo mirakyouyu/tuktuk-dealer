@@ -1329,10 +1329,19 @@ footer {
     }
 }
 
+/* PC用改行（スマホで非表示） */
+.br-pc {
+    display: inline;
+}
+
 /* レスポンシブ - スマホ */
 @media (max-width: 768px) {
     html {
         font-size: 14px;
+    }
+
+    .br-pc {
+        display: none;
     }
 
     header {
