@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="TukTuk Japanへのお問い合わせ。トゥクトゥクに関するご質問、お見積り、ご相談はこちらから。">
+    <title>お問い合わせ | TukTuk Japan</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="loader">
+        <div class="loader-text">TukTuk Japan</div>
+    </div>
+
+    <div class="cursor"></div>
+    <div class="cursor-follower"></div>
+
+    <header>
+        <nav>
+            <a href="index.html" class="logo">TukTuk Japan</a>
+            <ul class="nav-links">
+                <li><a href="index.html#features">特徴</a></li>
+                <li><a href="index.html#products">ラインナップ</a></li>
+                <li><a href="about.html">会社概要</a></li>
+                <li><a href="faq.html">よくある質問</a></li>
+                <li><a href="contact.html">お問い合わせ</a></li>
+            </ul>
+            <div class="menu-toggle">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </nav>
+    </header>
+
+    <div class="mobile-menu">
+        <ul>
+            <li><a href="index.html">ホーム</a></li>
+            <li><a href="index.html#features">特徴</a></li>
+            <li><a href="index.html#products">ラインナップ</a></li>
+            <li><a href="services.html">サービス</a></li>
+            <li><a href="about.html">会社概要</a></li>
+            <li><a href="faq.html">よくある質問</a></li>
+            <li><a href="contact.html">お問い合わせ</a></li>
+        </ul>
+    </div>
+
+    <section class="page-hero">
+        <div class="page-hero-content">
+            <h1>お問い合わせ</h1>
+            <p>Contact Us</p>
+            <div class="breadcrumb">
+                <a href="index.html">ホーム</a>
+                <span>/</span>
+                お問い合わせ
+            </div>
+        </div>
+    </section>
+
+    <section class="contact-section">
+        <div class="contact-wrapper">
+            <div class="contact-info reveal-left">
+                <h3>まずはお気軽に<br>ご相談ください</h3>
+                <p>トゥクトゥクの導入をご検討の方、詳しい情報が知りたい方、お見積りをご希望の方、どんなことでもお気軽にお問い合わせください。</p>
+                <ul class="contact-details">
+                    <li>
+                        <div class="icon">📞</div>
+                        <div class="text">
+                            <span>電話番号</span>
+                            03-1234-5678
+                        </div>
+                    </li>
+                    <li>
+                        <div class="icon">✉️</div>
+                        <div class="text">
+                            <span>メールアドレス</span>
+                            info@tuktuk-japan.co.jp
+                        </div>
+                    </li>
+                    <li>
+                        <div class="icon">📍</div>
+                        <div class="text">
+                            <span>所在地</span>
+                            〒100-0001<br>東京都千代田区丸の内1-1-1
+                        </div>
+                    </li>
+                    <li>
+                        <div class="icon">🕐</div>
+                        <div class="text">
+                            <span>営業時間</span>
+                            平日 9:00 - 18:00<br>（土日祝休み）
+                        </div>
+                    </li>
+                </ul>
+            </div>
+            <form class="contact-form reveal-right" action="#" method="POST">
+                <div class="form-group">
+                    <label for="inquiry-type">お問い合わせ種別 *</label>
+                    <select id="inquiry-type" name="inquiry-type" required>
+                        <option value="">選択してください</option>
+                        <option value="purchase">購入のご相談</option>
+                        <option value="quote">お見積り依頼</option>
+                        <option value="test-drive">試乗のご予約</option>
+                        <option value="customize">カスタマイズのご相談</option>
+                        <option value="rental">レンタルのご相談</option>
+                        <option value="maintenance">メンテナンスのご相談</option>
+                        <option value="other">その他</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="name">お名前 *</label>
+                    <input type="text" id="name" name="name" required placeholder="山田 太郎">
+                </div>
+                <div class="form-group">
+                    <label for="company">会社名・団体名</label>
+                    <input type="text" id="company" name="company" placeholder="株式会社〇〇">
+                </div>
+                <div class="form-group">
+                    <label for="email">メールアドレス *</label>
+                    <input type="email" id="email" name="email" required placeholder="example@email.com">
+                </div>
+                <div class="form-group">
+                    <label for="phone">電話番号 *</label>
+                    <input type="tel" id="phone" name="phone" required placeholder="03-1234-5678">
+                </div>
+                <div class="form-group">
+                    <label for="prefecture">お住まいの都道府県</label>
+                    <select id="prefecture" name="prefecture">
+                        <option value="">選択してください</option>
+                        <option value="北海道">北海道</option>
+                        <option value="青森県">青森県</option>
+                        <option value="岩手県">岩手県</option>
+                        <option value="宮城県">宮城県</option>
+                        <option value="秋田県">秋田県</option>
+                        <option value="山形県">山形県</option>
+                        <option value="福島県">福島県</option>
+                        <option value="茨城県">茨城県</option>
+                        <option value="栃木県">栃木県</option>
+                        <option value="群馬県">群馬県</option>
+                        <option value="埼玉県">埼玉県</option>
+                        <option value="千葉県">千葉県</option>
+                        <option value="東京都">東京都</option>
+                        <option value="神奈川県">神奈川県</option>
+                        <option value="新潟県">新潟県</option>
+                        <option value="富山県">富山県</option>
+                        <option value="石川県">石川県</option>
+                        <option value="福井県">福井県</option>
+                        <option value="山梨県">山梨県</option>
+                        <option value="長野県">長野県</option>
+                        <option value="岐阜県">岐阜県</option>
+                        <option value="静岡県">静岡県</option>
+                        <option value="愛知県">愛知県</option>
+                        <option value="三重県">三重県</option>
+                        <option value="滋賀県">滋賀県</option>
+                        <option value="京都府">京都府</option>
+                        <option value="大阪府">大阪府</option>
+                        <option value="兵庫県">兵庫県</option>
+                        <option value="奈良県">奈良県</option>
+                        <option value="和歌山県">和歌山県</option>
+                        <option value="鳥取県">鳥取県</option>
+                        <option value="島根県">島根県</option>
+                        <option value="岡山県">岡山県</option>
+                        <option value="広島県">広島県</option>
+                        <option value="山口県">山口県</option>
+                        <option value="徳島県">徳島県</option>
+                        <option value="香川県">香川県</option>
+                        <option value="愛媛県">愛媛県</option>
+                        <option value="高知県">高知県</option>
+                        <option value="福岡県">福岡県</option>
+                        <option value="佐賀県">佐賀県</option>
+                        <option value="長崎県">長崎県</option>
+                        <option value="熊本県">熊本県</option>
+                        <option value="大分県">大分県</option>
+                        <option value="宮崎県">宮崎県</option>
+                        <option value="鹿児島県">鹿児島県</option>
+                        <option value="沖縄県">沖縄県</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="interest">ご興味のあるモデル</label>
+                    <select id="interest" name="interest">
+                        <option value="">選択してください</option>
+                        <option value="standard">スタンダードモデル</option>
+                        <option value="ev">電動EVモデル</option>
+                        <option value="kitchen">キッチンカー仕様</option>
+                        <option value="undecided">まだ決めていない</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="message">お問い合わせ内容 *</label>
+                    <textarea id="message" name="message" required placeholder="ご質問やご要望をご記入ください"></textarea>
+                </div>
+                <button type="submit" class="submit-btn">送信する</button>
+            </form>
+        </div>
+    </section>
+
+    <footer>
+        <div class="footer-content">
+            <div class="footer-brand">
+                <a href="index.html" class="logo">TukTuk Japan</a>
+                <p>日本全国にトゥクトゥクの魅力をお届けします。</p>
+            </div>
+            <div class="footer-links">
+                <h4>サービス</h4>
+                <ul>
+                    <li><a href="index.html#products">ラインナップ</a></li>
+                    <li><a href="services.html">カスタマイズ</a></li>
+                    <li><a href="services.html">メンテナンス</a></li>
+                </ul>
+            </div>
+            <div class="footer-links">
+                <h4>会社情報</h4>
+                <ul>
+                    <li><a href="about.html">会社概要</a></li>
+                    <li><a href="access.html">アクセス</a></li>
+                </ul>
+            </div>
+            <div class="footer-links">
+                <h4>サポート</h4>
+                <ul>
+                    <li><a href="faq.html">よくある質問</a></li>
+                    <li><a href="contact.html">お問い合わせ</a></li>
+                    <li><a href="privacy.html">プライバシーポリシー</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2025 TukTuk Japan. All Rights Reserved.</p>
+        </div>
+    </footer>
+
+    <script src="js/main.js"></script>
+</body>
+</html>
