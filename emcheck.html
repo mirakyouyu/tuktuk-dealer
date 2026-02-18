@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="TukTuk Japan - 電磁波チェッカー。あなたの体内電磁波レベルを簡易診断します。">
+    <title>電磁波チェッカー | TukTuk Japan</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .emcheck-hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            padding: 120px 20px 60px;
+            background: radial-gradient(ellipse at center, #1a1a3e 0%, var(--dark) 70%);
+        }
+
+        .emcheck-container {
+            max-width: 600px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .emcheck-title {
+            font-size: 2rem;
+            font-weight: 900;
+            color: var(--light);
+            margin-bottom: 0.5rem;
+        }
+
+        .emcheck-title span {
+            color: var(--primary);
+        }
+
+        .emcheck-subtitle {
+            color: #888;
+            font-size: 0.9rem;
+            margin-bottom: 2.5rem;
+        }
+
+        /* 人体シルエット */
+        .body-scanner {
+            position: relative;
+            width: 240px;
+            height: 380px;
+            margin: 0 auto 2rem;
+        }
+
+        .body-silhouette {
+            font-size: 200px;
+            line-height: 1;
+            filter: drop-shadow(0 0 20px rgba(255, 107, 53, 0.3));
+            user-select: none;
+            position: relative;
+            z-index: 1;
+        }
+
+        .scan-line {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, transparent, var(--primary), transparent);
+            box-shadow: 0 0 15px var(--primary), 0 0 30px rgba(255, 107, 53, 0.5);
+            z-index: 2;
+            opacity: 0;
+            border-radius: 2px;
+        }
+
+        .scan-line.active {
+            opacity: 1;
+            animation: scanDown 2.5s ease-in-out;
+        }
+
+        @keyframes scanDown {
+            0% { top: 5%; opacity: 0; }
+            5% { opacity: 1; }
+            95% { opacity: 1; }
+            100% { top: 90%; opacity: 0; }
+        }
+
+        .body-glow {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 180px;
+            height: 300px;
+            border-radius: 50%;
+            background: radial-gradient(ellipse, rgba(255, 107, 53, 0.15), transparent 70%);
+            z-index: 0;
+            opacity: 0;
+            transition: opacity 0.5s;
+        }
+
+        .body-glow.active {
+            opacity: 1;
+            animation: glowPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes glowPulse {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.6; }
+            50% { transform: translate(-50%, -50%) scale(1.1); opacity: 1; }
+        }
+
+        /* 測定ボタン */
+        .measure-btn {
+            display: inline-block;
+            padding: 18px 48px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Noto Sans JP', sans-serif;
+            letter-spacing: 0.05em;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .measure-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(255, 107, 53, 0.4);
+        }
+
+        .measure-btn:active {
+            transform: translateY(-1px);
+        }
+
+        .measure-btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .measure-btn::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(transparent, rgba(255,255,255,0.1), transparent);
+            transform: rotate(45deg);
+            animation: btnShine 3s infinite;
+        }
+
+        @keyframes btnShine {
+            0% { transform: translateX(-100%) rotate(45deg); }
+            30%, 100% { transform: translateX(100%) rotate(45deg); }
+        }
+
+        /* 測定中テキスト */
+        .measuring-text {
+            color: var(--primary);
+            font-size: 0.95rem;
+            margin-top: 1.5rem;
+            min-height: 1.5em;
+            font-weight: 500;
+        }
+
+        /* 結果パネル */
+        .result-panel {
+            display: none;
+            margin-top: 2rem;
+            padding: 2rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 107, 53, 0.2);
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        .result-panel.show {
+            display: block;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .result-level {
+            font-size: 3.5rem;
+            font-weight: 900;
+            margin-bottom: 0.25rem;
+            line-height: 1;
+        }
+
+        .result-level-label {
+            font-size: 1rem;
+            color: #aaa;
+            margin-bottom: 1.5rem;
+        }
+
+        /* ゲージバー */
+        .gauge-container {
+            width: 100%;
+            height: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 6px;
+            overflow: hidden;
+            margin-bottom: 0.5rem;
+        }
+
+        .gauge-fill {
+            height: 100%;
+            border-radius: 6px;
+            width: 0%;
+            transition: width 1.5s ease-out;
+        }
+
+        .gauge-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.75rem;
+            color: #666;
+            margin-bottom: 1.5rem;
+        }
+
+        /* 詳細項目 */
+        .detail-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 1.5rem;
+        }
+
+        .detail-item {
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .detail-item .label {
+            font-size: 0.75rem;
+            color: #888;
+            margin-bottom: 4px;
+        }
+
+        .detail-item .value {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--light);
+        }
+
+        /* アドバイス */
+        .advice-box {
+            padding: 16px;
+            background: rgba(255, 107, 53, 0.08);
+            border-left: 3px solid var(--primary);
+            border-radius: 0 12px 12px 0;
+            text-align: left;
+            margin-bottom: 1.5rem;
+        }
+
+        .advice-box h4 {
+            color: var(--primary);
+            font-size: 0.85rem;
+            margin-bottom: 6px;
+        }
+
+        .advice-box p {
+            color: #ccc;
+            font-size: 0.85rem;
+            line-height: 1.6;
+        }
+
+        .result-note {
+            font-size: 0.7rem;
+            color: #555;
+            margin-top: 1rem;
+        }
+
+        /* トゥクトゥク提案 */
+        .tuktuk-suggestion {
+            margin-top: 1.5rem;
+            padding: 20px;
+            background: linear-gradient(135deg, rgba(255, 107, 53, 0.1), rgba(247, 147, 30, 0.1));
+            border: 1px solid rgba(255, 107, 53, 0.3);
+            border-radius: 16px;
+            text-align: center;
+        }
+
+        .tuktuk-suggestion h4 {
+            color: var(--accent);
+            font-size: 1rem;
+            margin-bottom: 8px;
+        }
+
+        .tuktuk-suggestion p {
+            color: #ccc;
+            font-size: 0.85rem;
+            line-height: 1.6;
+            margin-bottom: 12px;
+        }
+
+        .tuktuk-suggestion .btn {
+            display: inline-block;
+            padding: 10px 24px;
+            font-size: 0.85rem;
+        }
+
+        /* レベル別カラー */
+        .level-low { color: #4ecdc4; }
+        .level-medium { color: #ffe66d; }
+        .level-high { color: #ff6b6b; }
+
+        .gauge-low { background: linear-gradient(90deg, #4ecdc4, #44bd9e); }
+        .gauge-medium { background: linear-gradient(90deg, #ffe66d, #ffa94d); }
+        .gauge-high { background: linear-gradient(90deg, #ff6b6b, #ee5a24); }
+
+        /* パーティクル */
+        .particles {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            background: var(--primary);
+            border-radius: 50%;
+            opacity: 0;
+        }
+
+        .particle.active {
+            animation: particleFloat 2s ease-out forwards;
+        }
+
+        @keyframes particleFloat {
+            0% { opacity: 0.8; transform: translateY(0) scale(1); }
+            100% { opacity: 0; transform: translateY(-80px) scale(0); }
+        }
+
+        @media (max-width: 600px) {
+            .emcheck-title { font-size: 1.5rem; }
+            .body-silhouette { font-size: 150px; }
+            .body-scanner { height: 300px; }
+            .result-level { font-size: 2.5rem; }
+            .detail-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <!-- ローディング画面 -->
+    <div class="loader">
+        <div class="loader-text">EM Check</div>
+    </div>
+
+    <!-- カスタムカーソル -->
+    <div class="cursor"></div>
+    <div class="cursor-follower"></div>
+
+    <header>
+        <nav>
+            <a href="index.html" class="logo">TukTuk Japan</a>
+            <ul class="nav-links">
+                <li><a href="index.html#features">特徴</a></li>
+                <li><a href="index.html#products">ラインナップ</a></li>
+                <li><a href="about.html">会社概要</a></li>
+                <li><a href="faq.html">よくある質問</a></li>
+                <li><a href="contact.html">お問い合わせ</a></li>
+            </ul>
+            <div class="menu-toggle">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </nav>
+    </header>
+
+    <!-- モバイルメニュー -->
+    <div class="mobile-menu">
+        <ul>
+            <li><a href="index.html">ホーム</a></li>
+            <li><a href="index.html#features">特徴</a></li>
+            <li><a href="index.html#products">ラインナップ</a></li>
+            <li><a href="services.html">サービス</a></li>
+            <li><a href="about.html">会社概要</a></li>
+            <li><a href="faq.html">よくある質問</a></li>
+            <li><a href="contact.html">お問い合わせ</a></li>
+        </ul>
+    </div>
+
+    <section class="emcheck-hero">
+        <div class="particles" id="particles"></div>
+        <div class="emcheck-container">
+            <span class="section-label" style="display:inline-block; margin-bottom: 1rem;">EM WAVE CHECKER</span>
+            <h1 class="emcheck-title">体内<span>電磁波</span>チェッカー</h1>
+            <p class="emcheck-subtitle">画面にタッチして、あなたの体内電磁波レベルを簡易診断</p>
+
+            <div class="body-scanner">
+                <div class="body-glow" id="bodyGlow"></div>
+                <div class="body-silhouette">🧍</div>
+                <div class="scan-line" id="scanLine"></div>
+            </div>
+
+            <button class="measure-btn" id="measureBtn" onclick="startMeasurement()">測定スタート</button>
+            <div class="measuring-text" id="measuringText"></div>
+
+            <div class="result-panel" id="resultPanel">
+                <div class="result-level" id="resultLevel"></div>
+                <div class="result-level-label" id="resultLevelLabel"></div>
+
+                <div class="gauge-container">
+                    <div class="gauge-fill" id="gaugeFill"></div>
+                </div>
+                <div class="gauge-labels">
+                    <span>低い</span>
+                    <span>やや高い</span>
+                    <span>高い</span>
+                </div>
+
+                <div class="detail-grid" id="detailGrid"></div>
+
+                <div class="advice-box" id="adviceBox">
+                    <h4>アドバイス</h4>
+                    <p id="adviceText"></p>
+                </div>
+
+                <div class="tuktuk-suggestion" id="tuktukSuggestion"></div>
+
+                <p class="result-note">※ この結果はエンタメ目的のものであり、医学的・科学的根拠はありません。</p>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="footer-content">
+            <div class="footer-brand">
+                <a href="index.html" class="logo">TukTuk Japan</a>
+                <p>日本全国にトゥクトゥクの魅力をお届けします。</p>
+            </div>
+            <div class="footer-links">
+                <h4>サービス</h4>
+                <ul>
+                    <li><a href="index.html#products">ラインナップ</a></li>
+                    <li><a href="services.html">カスタマイズ</a></li>
+                    <li><a href="services.html">メンテナンス</a></li>
+                    <li><a href="services.html">レンタル</a></li>
+                </ul>
+            </div>
+            <div class="footer-links">
+                <h4>会社情報</h4>
+                <ul>
+                    <li><a href="about.html">会社概要</a></li>
+                    <li><a href="access.html">アクセス</a></li>
+                </ul>
+            </div>
+            <div class="footer-links">
+                <h4>サポート</h4>
+                <ul>
+                    <li><a href="faq.html">よくある質問</a></li>
+                    <li><a href="contact.html">お問い合わせ</a></li>
+                    <li><a href="privacy.html">プライバシーポリシー</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2025 TukTuk Japan. All Rights Reserved.</p>
+        </div>
+    </footer>
+
+    <script src="js/main.js"></script>
+    <script>
+        // 測定メッセージ
+        const measureMessages = [
+            "生体電磁場をスキャン中...",
+            "周波数パターンを解析中...",
+            "帯電レベルを計算中...",
+            "イオンバランスを測定中...",
+            "結果を生成中..."
+        ];
+
+        // 結果パターン
+        const resultPatterns = [
+            {
+                levelMin: 10, levelMax: 30,
+                class: "low",
+                label: "電磁波レベル：低い",
+                advice: "現在の電磁波レベルは良好です。日頃から自然の中で過ごす時間を取れているようですね。この調子で、適度にデジタルデトックスを続けましょう。",
+                tuktuk: "トゥクトゥクでのんびりドライブすれば、さらにリフレッシュ効果UP！風を感じながら走る開放感は格別です。"
+            },
+            {
+                levelMin: 31, levelMax: 60,
+                class: "medium",
+                label: "電磁波レベル：やや高い",
+                advice: "少し電磁波が溜まっているようです。長時間のPC・スマホ使用が原因かもしれません。こまめに休憩を取り、外の空気を吸いましょう。",
+                tuktuk: "気分転換にトゥクトゥクで街をクルージングしませんか？開放的な空間で自然の風を浴びれば、気分もスッキリ！"
+            },
+            {
+                levelMin: 61, levelMax: 95,
+                class: "high",
+                label: "電磁波レベル：高い",
+                advice: "電磁波レベルがかなり高めです！デジタル機器に囲まれた生活が続いていませんか？今すぐ画面を閉じて、外に出かけましょう！",
+                tuktuk: "今すぐトゥクトゥクに乗って大自然へ飛び出しましょう！屋根はあるけど壁がない、究極のオープンエア体験があなたを待っています。"
+            }
+        ];
+
+        const detailNames = [
+            { label: "頭部帯電量", unit: "μT" },
+            { label: "体幹周波数", unit: "Hz" },
+            { label: "イオンバランス", unit: "%" },
+            { label: "静電気指数", unit: "kV" }
+        ];
+
+        let isMeasuring = false;
+
+        function randomInRange(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function spawnParticles() {
+            const container = document.getElementById("particles");
+            for (let i = 0; i < 20; i++) {
+                const p = document.createElement("div");
+                p.classList.add("particle");
+                p.style.left = randomInRange(10, 90) + "%";
+                p.style.top = randomInRange(20, 80) + "%";
+                p.style.animationDelay = (Math.random() * 2) + "s";
+                container.appendChild(p);
+                setTimeout(() => p.classList.add("active"), 50);
+                setTimeout(() => p.remove(), 2500);
+            }
+        }
+
+        async function startMeasurement() {
+            if (isMeasuring) return;
+            isMeasuring = true;
+
+            const btn = document.getElementById("measureBtn");
+            const text = document.getElementById("measuringText");
+            const scanLine = document.getElementById("scanLine");
+            const bodyGlow = document.getElementById("bodyGlow");
+            const resultPanel = document.getElementById("resultPanel");
+
+            btn.disabled = true;
+            btn.textContent = "測定中...";
+            resultPanel.classList.remove("show");
+
+            // スキャンラインアニメーション
+            scanLine.classList.remove("active");
+            void scanLine.offsetWidth; // reflow
+            scanLine.classList.add("active");
+            bodyGlow.classList.add("active");
+            spawnParticles();
+
+            // メッセージを順に表示
+            for (let i = 0; i < measureMessages.length; i++) {
+                text.textContent = measureMessages[i];
+                await new Promise(r => setTimeout(r, 600));
+            }
+
+            await new Promise(r => setTimeout(r, 400));
+
+            // 結果生成
+            const overallLevel = randomInRange(10, 95);
+            let pattern;
+            for (const p of resultPatterns) {
+                if (overallLevel >= p.levelMin && overallLevel <= p.levelMax) {
+                    pattern = p;
+                    break;
+                }
+            }
+
+            // 結果表示
+            const resultLevel = document.getElementById("resultLevel");
+            resultLevel.textContent = overallLevel + "%";
+            resultLevel.className = "result-level level-" + pattern.class;
+
+            document.getElementById("resultLevelLabel").textContent = pattern.label;
+
+            const gaugeFill = document.getElementById("gaugeFill");
+            gaugeFill.className = "gauge-fill gauge-" + pattern.class;
+            gaugeFill.style.width = "0%";
+            setTimeout(() => { gaugeFill.style.width = overallLevel + "%"; }, 100);
+
+            // 詳細項目
+            const detailGrid = document.getElementById("detailGrid");
+            detailGrid.innerHTML = "";
+            const detailValues = [
+                randomInRange(5, 120),
+                randomInRange(50, 500),
+                randomInRange(20, 95),
+                (Math.random() * 5).toFixed(1)
+            ];
+            detailNames.forEach((d, i) => {
+                const item = document.createElement("div");
+                item.classList.add("detail-item");
+                item.innerHTML = '<div class="label">' + d.label + '</div><div class="value">' + detailValues[i] + ' ' + d.unit + '</div>';
+                detailGrid.appendChild(item);
+            });
+
+            // アドバイス
+            document.getElementById("adviceText").textContent = pattern.advice;
+
+            // トゥクトゥク提案
+            document.getElementById("tuktukSuggestion").innerHTML =
+                '<h4>🛺 トゥクトゥクで電磁波リセット！</h4>' +
+                '<p>' + pattern.tuktuk + '</p>' +
+                '<a href="contact.html" class="btn btn-primary">トゥクトゥクについて相談する</a>';
+
+            resultPanel.classList.add("show");
+
+            text.textContent = "測定完了！";
+            bodyGlow.classList.remove("active");
+
+            btn.disabled = false;
+            btn.textContent = "もう一度測定する";
+            isMeasuring = false;
+        }
+    </script>
+</body>
+</html>
